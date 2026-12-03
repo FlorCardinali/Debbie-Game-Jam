@@ -35,6 +35,8 @@ public class GaviotaController : MonoBehaviour
     private int currentFrame;
     private Sprite[] currentFrames;
 
+
+
     void Start()
     {
         if (agent == null) agent = GetComponent<NavMeshAgent>();
@@ -63,12 +65,17 @@ public class GaviotaController : MonoBehaviour
 
         float distancia = Vector3.Distance(transform.position, debbie.position);
 
+        bool debbieEscondida = false;
+        DebbieController debbieScript = debbie.GetComponent<DebbieController>();
+        if (debbieScript != null)
+            debbieEscondida = debbieScript.estaEscondida;
+
         switch (estadoActual)
         {
             case Estado.Wander:
                 agent.speed = velocidadWander;
 
-                if (distancia <= distanciaDeteccion)
+                if (distancia <= distanciaDeteccion && !debbieEscondida)
                 {
                     estadoActual = Estado.Chase;
                 }
@@ -85,19 +92,19 @@ public class GaviotaController : MonoBehaviour
 
             case Estado.Chase:
                 agent.speed = velocidadChase;
-                agent.SetDestination(debbie.position);
 
-                if (distancia >= distanciaPerder)
+                if (debbieEscondida || distancia >= distanciaPerder)
                 {
                     estadoActual = Estado.Wander;
                     ElegirNuevoPuntoWander();
                 }
+                else
+                {
+                    agent.SetDestination(debbie.position);
+                }
                 break;
         }
-
-        ActualizarSprite();
     }
-
     void ElegirNuevoPuntoWander()
     {
         Vector3 puntoAleatorio = transform.position + Random.insideUnitSphere * radioWander;
@@ -109,7 +116,7 @@ public class GaviotaController : MonoBehaviour
             agent.SetDestination(hit.position);
         }
     }
-
+    
     void ActualizarSprite()
     {
         Vector3 velocidad = agent.velocity;

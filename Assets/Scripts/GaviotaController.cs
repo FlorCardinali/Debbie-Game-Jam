@@ -25,6 +25,7 @@ public class GaviotaController : MonoBehaviour
     public Sprite[] rightFrames;
     public float frameRate = 8f;
 
+    private LaberintoManager laberintoManager;
     private NavMeshAgent agent;
     private enum Estado { Wander, Chase }
     private Estado estadoActual = Estado.Wander;
@@ -39,6 +40,7 @@ public class GaviotaController : MonoBehaviour
 
     void Start()
     {
+        laberintoManager = FindAnyObjectByType<LaberintoManager>();
         if (agent == null) agent = GetComponent<NavMeshAgent>();
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
 
@@ -55,7 +57,7 @@ public class GaviotaController : MonoBehaviour
 
     void Update()
     {
-        if (debbie == null || GameManager.Instance == null || !GameManager.Instance.juegoIniciado)
+        if (debbie == null || laberintoManager == null || !laberintoManager.EstaActivo())
         {
             agent.isStopped = true;
             return;
@@ -157,8 +159,8 @@ public class GaviotaController : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            if (GameManager.Instance != null)
-                GameManager.Instance.Derrota();
+            var lab = FindAnyObjectByType<LaberintoManager>();
+            if (lab != null) lab.Derrota();
         }
     }
 

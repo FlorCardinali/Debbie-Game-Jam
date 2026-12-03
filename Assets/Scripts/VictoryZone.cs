@@ -6,8 +6,8 @@ public class VictoryZone : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            if (GameManager.Instance != null)
-                GameManager.Instance.Victoria();
+            var lab = FindAnyObjectByType<LaberintoManager>();
+            if (lab != null) lab.Victoria();
         }
     }
 }

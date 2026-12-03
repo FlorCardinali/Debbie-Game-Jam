@@ -6,9 +6,8 @@ public class Gusano : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            if (GameManager.Instance != null)
-                GameManager.Instance.SumarGusano();
-
+            var lab = FindAnyObjectByType<LaberintoManager>();
+            if (lab != null) lab.SumarGusano();
             Destroy(gameObject);
         }
     }

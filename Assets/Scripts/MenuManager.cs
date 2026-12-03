@@ -41,7 +41,13 @@ public class MenuManager : MonoBehaviour
         if (panelJuego != null) panelJuego.SetActive(true);
 
         if (GameManager.Instance != null)
-            GameManager.Instance.StartGame();
+           GameManager.Instance.EmpezarLaberinto();
+    }
+
+    public void OnClickReiniciar()
+    {
+        if (GameManager.Instance != null)
+            GameManager.Instance.ReiniciarMinijuegoActual();
     }
 
     public void MostrarPanelJuego()
@@ -49,6 +55,16 @@ public class MenuManager : MonoBehaviour
         if (panelJuego != null)
             panelJuego.SetActive(true);
     }
+
+    public void VolverASeleccion()
+    {
+        if (panelJuego != null) panelJuego.SetActive(false);
+        if (panelVictoria != null) panelVictoria.SetActive(false);
+        if (panelDerrota != null) panelDerrota.SetActive(false);
+        if (panelReglas != null) panelReglas.SetActive(false);
+        if (panelSelector != null) panelSelector.SetActive(true);
+    }
+
 
     public void OcultarPanelJuego()
     {

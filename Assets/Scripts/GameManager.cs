@@ -7,23 +7,17 @@ public partial class GameManager : MonoBehaviour
     public static GameManager Instance;
 
     [Header("Referencias")]
-    public DebbieController debbie;
     public MenuManager menuManager;
-    public GaviotaController gaviota;          // ← arrastrá la gaviota acá
 
-    [Header("Estado del juego")]
-    public bool juegoIniciado = false;
+    [Header("Minijuegos")]
+    public LaberintoManager laberintoManager;
 
-    [Header("Posiciones iniciales")]
-    public Transform puntoInicioDebbie;
+    [Header("Moneda")]
+    public int monedas = 0;
+    public int valorPorGusanoLaberinto = 1;
 
-    [Header("Puntos")]
-    public TMPro.TextMeshProUGUI textoGusanos;
-    public int gusanosActuales = 0;
-
-    // Posiciones guardadas
-    private Vector3 posicionInicialDebbie;
-    private Vector3 posicionInicialGaviota;
+    public enum Minijuego { Ninguno, Laberinto}
+    public Minijuego minijuegoActual = Minijuego.Ninguno;
 
     void Awake()
     {
@@ -33,121 +27,61 @@ public partial class GameManager : MonoBehaviour
             Destroy(gameObject);
     }
 
-    void Start()
-    {
-        // Guardamos las posiciones iniciales
-        if (debbie != null)
-            posicionInicialDebbie = debbie.transform.position;
+    // para llamar desde el menu
 
-        if (gaviota != null)
-            posicionInicialGaviota = gaviota.transform.position;
-    }
-
-    public void StartGame()
+    public void EmpezarLaberinto()
     {
-        juegoIniciado = true;
+        minijuegoActual = Minijuego.Laberinto;
 
         if (menuManager != null)
             menuManager.MostrarPanelJuego();
 
-        if (debbie != null)
+        if (laberintoManager != null)
+            laberintoManager.StartLaberinto();
+    }
+
+    public void ReiniciarMinijuegoActual()
+    {
+        switch (minijuegoActual)
         {
-            debbie.gameObject.SetActive(true);
-            debbie.enabled = true;
+            case Minijuego.Laberinto:
+                if (laberintoManager != null)
+                    laberintoManager.ReiniciarLaberinto();
+                break;
+            //aca van los demas
         }
 
-        if (gaviota != null)
-            gaviota.enabled = true;
-
-        Debug.Log("¡Juego iniciado!");
-    }
-
-    public void Victoria()
-    {
-        if (!juegoIniciado) return;
-
-        juegoIniciado = false;
-
-        if (debbie != null)
-            debbie.enabled = false;
-
-        if (gaviota != null)
-            gaviota.enabled = false;
-
-        if (menuManager != null)
-            menuManager.MostrarVictoria();
-    }
-
-    public void Derrota()
-    {
-        Debug.Log("¡DERROTA DETECTADA!");
-
-        if (!juegoIniciado) return;
-
-        juegoIniciado = false;
-
-        if (debbie != null)
-            debbie.enabled = false;
-
-        if (gaviota != null)
-            gaviota.enabled = false;
-
-        if (menuManager != null)
-            menuManager.MostrarDerrota();
-    }
-
-    public void ReiniciarNivel()
-    {
-        // Ocultamos paneles de victoria/derrota y volvemos a mostrar el panel de juego
         if (menuManager != null)
         {
             menuManager.OcultarVictoria();
             menuManager.OcultarDerrota();
             menuManager.MostrarPanelJuego();
         }
-
-        // --- Reseteamos a Debbie ---
-        if (debbie != null)
-        {
-            debbie.enabled = false;
-
-            if (puntoInicioDebbie != null)
-                debbie.transform.position = puntoInicioDebbie.position;
-            else
-                debbie.transform.position = posicionInicialDebbie;
-
-            Rigidbody rb = debbie.GetComponent<Rigidbody>();
-            if (rb != null)
-                rb.linearVelocity = Vector3.zero;
-
-            debbie.estaEscondida = false;
-            debbie.enabled = true;
-        }
-
-        // --- Reseteamos a la Gaviota ---
-        if (gaviota != null)
-        {
-            gaviota.enabled = false;
-            gaviota.Reiniciar(posicionInicialGaviota);  // usa el método que ya tiene
-            gaviota.enabled = true;
-        }
-
-        // Reseteamos puntos
-        gusanosActuales = 0;
-        ActualizarUI();
-
-        juegoIniciado = true;
     }
 
-    public void SumarGusano()
+    // LLAMADAS DESDE LOS MINIJUEGOS 
+
+    public void OnMinijuegoGanado()
     {
-        gusanosActuales++;
-        ActualizarUI();
+        if (menuManager != null)
+            menuManager.MostrarVictoria();
     }
 
-    void ActualizarUI()
+    public void OnMinijuegoPerdido()
     {
-        if (textoGusanos != null)
-            textoGusanos.text = gusanosActuales.ToString();
+        if (menuManager != null)
+            menuManager.MostrarDerrota();
     }
+
+
+    public void ConvertirGusanosAMonedas(int gusanos)
+    {
+        int ganancia = gusanos * valorPorGusanoLaberinto;
+        monedas += ganancia;
+
+        if (UIManager.Instance != null)
+            UIManager.Instance.ActualizarMonedas(monedas);
+    }
+
+    public int GetMonedas() => monedas;
 }

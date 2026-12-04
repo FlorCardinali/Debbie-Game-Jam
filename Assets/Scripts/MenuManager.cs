@@ -9,6 +9,7 @@ public class MenuManager : MonoBehaviour
     public GameObject panelJuego;
     public GameObject panelVictoria;
     public GameObject panelDerrota;
+    public GameObject panelTienda;
 
     void Start()
     {
@@ -46,8 +47,29 @@ public class MenuManager : MonoBehaviour
 
     public void OnClickReiniciar()
     {
-        if (GameManager.Instance != null)
-            GameManager.Instance.ReiniciarMinijuegoActual();
+        if (AdManager.Instance != null)
+        {
+            AdManager.Instance.ShowInterstitialAndThen(() =>
+            {
+               //lo reinicia pero cuando ya termina el anuncio
+                if (GameManager.Instance != null)
+                    GameManager.Instance.ReiniciarMinijuegoActual();
+            });
+        }
+        else
+        {
+            if (GameManager.Instance != null)
+                GameManager.Instance.ReiniciarMinijuegoActual();
+        }
+    }
+
+    public void OnClickVolverAlMenuPrincipal()
+    {
+        if (panelSelector != null)
+            panelSelector.SetActive(false);
+
+        if (panelInicio != null)
+            panelInicio.SetActive(true);
     }
 
     public void MostrarPanelJuego()
@@ -98,5 +120,22 @@ public class MenuManager : MonoBehaviour
     {
         if (panelDerrota != null)
             panelDerrota.SetActive(false);
+    }
+
+    public void OnClickAbrirTienda()
+    {
+        if (panelInicio != null) panelInicio.SetActive(false);
+        if (panelTienda != null) panelTienda.SetActive(true);
+
+        if (UIManager.Instance != null && GameManager.Instance != null)
+        {
+            UIManager.Instance.ActualizarMonedas(GameManager.Instance.GetMonedas());
+        }
+    }
+
+    public void OnClickCerrarTienda()
+    {
+        if (panelTienda != null) panelTienda.SetActive(false);
+        if (panelInicio != null) panelInicio.SetActive(true);
     }
 }

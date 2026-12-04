@@ -13,7 +13,7 @@ public partial class GameManager : MonoBehaviour
     public LaberintoManager laberintoManager;
 
     [Header("Moneda")]
-    public int monedas = 0;
+    public int monedas = 20;
     public int valorPorGusanoLaberinto = 1;
 
     public enum Minijuego { Ninguno, Laberinto}
@@ -25,10 +25,23 @@ public partial class GameManager : MonoBehaviour
             Instance = this;
         else
             Destroy(gameObject);
+       
     }
 
-    // para llamar desde el menu
 
+    public void SumarMonedas(int cantidad)
+    {
+        if (cantidad > 0)
+        {
+            monedas += cantidad;
+            if (UIManager.Instance != null)
+                UIManager.Instance.ActualizarMonedas(monedas);
+        }
+    }
+
+
+
+    // para llamar desde el menu
     public void EmpezarLaberinto()
     {
         minijuegoActual = Minijuego.Laberinto;
@@ -40,6 +53,7 @@ public partial class GameManager : MonoBehaviour
             laberintoManager.StartLaberinto();
     }
 
+    public int GetMonedas() => monedas;
     public void ReiniciarMinijuegoActual()
     {
         switch (minijuegoActual)
@@ -83,5 +97,4 @@ public partial class GameManager : MonoBehaviour
             UIManager.Instance.ActualizarMonedas(monedas);
     }
 
-    public int GetMonedas() => monedas;
 }
